@@ -130,7 +130,7 @@ public class BubbleService extends Service {
     }
 
     private void addBubble() {
-        int size = dp(52);
+        int size = dp(42);
 
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
@@ -140,7 +140,7 @@ public class BubbleService extends Service {
         bubble = new ImageView(this);
         bubble.setImageResource(R.drawable.ic_volume);
         bubble.setBackground(bg);
-        bubble.setPadding(dp(13), dp(13), dp(13), dp(13));
+        bubble.setPadding(dp(10), dp(10), dp(10), dp(10));
         bubble.setAlpha(0.8f);
         bubble.setElevation(dp(4));
 

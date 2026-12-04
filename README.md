@@ -8,14 +8,14 @@ A tiny Android app that puts a floating volume button on your screen. I made it 
 - **Hold** the bubble to mute or unmute media
 - **Drag** it anywhere on the screen. When you let go it sticks to the nearest edge
 - It stays on top of every app and comes back by itself after a reboot
-- To turn it off, open the app and tap "Hide bubble", or use "Stop" in the notification
+- The app itself is just one round button. Blue means the bubble is on, grey means off. You can also use "Stop" in the notification
 
 ## Install
 
 1. Download `volume-bubble.apk` from the [Releases](../../releases) page on your phone
 2. Open it and allow installing from unknown sources if Android asks
-3. Open Volume Bubble, tap **Allow display over other apps** and switch it on
-4. Go back and tap **Show bubble**
+3. Open Volume Bubble and tap the round button
+4. The first time, Android asks you to allow "Display over other apps". Switch it on, go back and tap the button again
 
 Works on Android 8.0 (API 26) and newer.
 
