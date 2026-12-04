@@ -2,14 +2,6 @@
 
 A tiny Android app that puts a floating volume button on your screen. I made it because the physical volume buttons on my phone stopped working.
 
-## What it does
-
-- **Tap** the bubble to open the normal Android volume panel (slide it, or expand it for ringtone, alarm and call volume)
-- **Hold** the bubble to mute or unmute media
-- **Drag** it anywhere on the screen. When you let go it sticks to the nearest edge
-- It stays on top of every app and comes back by itself after a reboot
-- The app hides itself from the recent apps screen, so "Clear all" doesn't touch it. On phones that kill everything anyway (like Xiaomi), the bubble restarts itself a few seconds later
-- The app itself is just one round button. Blue means the bubble is on, grey means off. You can also use "Stop" in the notification
 
 ## Install
 
