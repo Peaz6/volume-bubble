@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
                         Uri.parse("package:" + getPackageName())));
                 return;
             }
-            if (BubbleService.running) {
+            if (BubbleService.isRunning(this)) {
                 BubbleService.stop(this);
             } else {
                 BubbleService.start(this);
@@ -68,6 +68,6 @@ public class MainActivity extends Activity {
     }
 
     private void refresh() {
-        bg.setColor(BubbleService.running ? 0xFF2D6CDF : 0xFFB0B0B0);
+        bg.setColor(BubbleService.isRunning(this) ? 0xFF2D6CDF : 0xFFB0B0B0);
     }
 }

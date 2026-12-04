@@ -1,5 +1,7 @@
 package com.peaz.volumebubble;
 
+import android.app.ActivityManager;
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -14,6 +16,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
@@ -41,8 +44,6 @@ public class BubbleService extends Service {
     private AudioManager audioManager;
     private ImageView bubble;
     private WindowManager.LayoutParams params;
-
-    static boolean running = false;
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -74,14 +75,28 @@ public class BubbleService extends Service {
         if (bubble == null) {
             addBubble();
         }
-        running = true;
         prefs().edit().putBoolean(KEY_ENABLED, true).apply();
         return START_STICKY;
     }
 
+    /**
+     * Some phones (Xiaomi especially) kill every process of an app when
+     * recent apps are cleared. If that happens, come back a second later.
+     */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        if (prefs().getBoolean(KEY_ENABLED, false)) {
+            PendingIntent pi = PendingIntent.getForegroundService(
+                    this, 2, new Intent(this, BubbleService.class),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            AlarmManager am = getSystemService(AlarmManager.class);
+            am.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + 1000, pi);
+        }
+        super.onTaskRemoved(rootIntent);
+    }
+
     @Override
     public void onDestroy() {
-        running = false;
         if (bubble != null) {
             savePosition();
             windowManager.removeView(bubble);
@@ -242,8 +257,18 @@ public class BubbleService extends Service {
         context.startForegroundService(intent);
     }
 
+    /** The service runs in its own process, so it clears its own "enabled" flag. */
     static void stop(Context context) {
-        context.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, false).apply();
-        context.stopService(new Intent(context, BubbleService.class));
+        context.startService(new Intent(context, BubbleService.class).setAction(ACTION_STOP));
+    }
+
+    static boolean isRunning(Context context) {
+        ActivityManager am = context.getSystemService(ActivityManager.class);
+        for (ActivityManager.RunningServiceInfo info : am.getRunningServices(50)) {
+            if (info.service.getClassName().equals(BubbleService.class.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 }
