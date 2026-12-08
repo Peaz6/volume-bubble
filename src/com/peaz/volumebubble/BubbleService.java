@@ -162,17 +162,44 @@ public class BubbleService extends Service {
         params = new WindowManager.LayoutParams(
                 size, size,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.TOP | Gravity.START;
 
-        DisplayMetrics dm = getResources().getDisplayMetrics();
-        params.x = prefs().getInt("x", dm.widthPixels - size);
-        params.y = prefs().getInt("y", dm.heightPixels / 3);
+        int[] screen = screenSize();
+        params.x = prefs().getInt("x", screen[0] - size);
+        params.y = prefs().getInt("y", screen[1] / 3);
+        clampToScreen();
 
         bubble.setOnTouchListener(new DragListener());
         windowManager.addView(bubble, params);
+    }
+
+    /** Real screen size in pixels, including the nav bar area. Updates on rotation. */
+    private int[] screenSize() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Rect b = windowManager.getCurrentWindowMetrics().getBounds();
+            return new int[] { b.width(), b.height() };
+        }
+        DisplayMetrics dm = new DisplayMetrics();
+        windowManager.getDefaultDisplay().getRealMetrics(dm);
+        return new int[] { dm.widthPixels, dm.heightPixels };
+    }
+
+    /** Keep the whole bubble inside the screen. */
+    private void clampToScreen() {
+        int[] screen = screenSize();
+        int w = params.width, h = params.height;
+        params.x = Math.max(0, Math.min(params.x, screen[0] - w));
+        params.y = Math.max(0, Math.min(params.y, screen[1] - h));
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (bubble != null) {
+            snapToEdge();
+        }
     }
 
     private void savePosition() {
@@ -190,11 +217,10 @@ public class BubbleService extends Service {
     }
 
     private void snapToEdge() {
-        DisplayMetrics dm = getResources().getDisplayMetrics();
-        int width = bubble.getWidth();
-        int middle = params.x + width / 2;
-        params.x = middle < dm.widthPixels / 2 ? 0 : dm.widthPixels - width;
-        params.y = Math.max(0, Math.min(params.y, dm.heightPixels - bubble.getHeight()));
+        int screenWidth = screenSize()[0];
+        int middle = params.x + params.width / 2;
+        params.x = middle < screenWidth / 2 ? 0 : screenWidth - params.width;
+        clampToScreen();
         windowManager.updateViewLayout(bubble, params);
         savePosition();
     }
@@ -229,6 +255,7 @@ public class BubbleService extends Service {
                     if (dragging) {
                         params.x = startX + (int) dx;
                         params.y = startY + (int) dy;
+                        clampToScreen();
                         windowManager.updateViewLayout(bubble, params);
                     }
                     return true;
@@ -246,6 +273,9 @@ public class BubbleService extends Service {
 
                 case MotionEvent.ACTION_CANCEL:
                     v.setAlpha(0.8f);
+                    if (dragging) {
+                        snapToEdge();
+                    }
                     return true;
             }
             return false;
